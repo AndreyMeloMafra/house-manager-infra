@@ -1,0 +1,52 @@
+name: house-manager
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: infra/house-manager-infra/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8081:8080"
+      - "192.168.100.18:8081:8080"
+    environment:
+      APP_WEB_ENABLED: "true"
+      SESSION_COOKIE_SECURE: "false"
+      SPRING_WEB_RESOURCES_STATIC_LOCATIONS: "file:/app/web/"
+      SPRING_CONFIG_IMPORT: "configtree:/run/secrets/"
+      DB_URL: "jdbc:postgresql://db:5432/house_manager"
+      DB_USER: "house_manager"
+      OIDC_ISSUER: "https://accounts.google.com"
+      OIDC_CLIENT_ID: "${GOOGLE_CLIENT_ID:?Defina GOOGLE_CLIENT_ID no arquivo .env}"
+      OIDC_CLIENT_AUTHENTICATION_METHOD: "client_secret_post"
+    secrets:
+      - source: google_client_secret
+        target: OIDC_CLIENT_SECRET
+      - source: db_password
+        target: DB_PASSWORD
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: house_manager
+      POSTGRES_USER: house_manager
+      POSTGRES_PASSWORD_FILE: /run/secrets/DB_PASSWORD
+    secrets:
+      - source: db_password
+        target: DB_PASSWORD
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "house_manager", "-d", "house_manager"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+secrets:
+  google_client_secret:
+    file: ./secrets/google-client-secret.txt
+  db_password:
+    file: ./secrets/postgres-password.txt
+
+volumes:
+  postgres_data:

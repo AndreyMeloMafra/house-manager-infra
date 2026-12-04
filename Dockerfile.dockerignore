@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!backend/
+!backend/house-manager-api/
+!backend/house-manager-api/pom.xml
+!backend/house-manager-api/src/
+!backend/house-manager-api/src/main/
+!backend/house-manager-api/src/main/**
+!frontend/
+!frontend/house-manager-web/
+!frontend/house-manager-web/package.json
+!frontend/house-manager-web/package-lock.json
+!frontend/house-manager-web/index.html
+!frontend/house-manager-web/vite.config.js
+!frontend/house-manager-web/src/
+!frontend/house-manager-web/src/**
