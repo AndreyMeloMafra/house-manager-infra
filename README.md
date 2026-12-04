@@ -34,3 +34,17 @@ Clique em **Entrar**, autentique no Google e confira que a saudação usa o nome
 No WSL, execute `bash atualizar-local.sh` antes de liberar a jornada para teste manual. O script baixa as imagens públicas com uma configuração temporária do Docker, reconstrói a imagem e substitui o contêiner da aplicação. Use a mesma porta 8081 e preserve o volume do PostgreSQL. Confira `/actuator/health` e o carregamento do frontend antes de entregar o link. Aguarde a validação manual antes de iniciar a próxima jornada.
 # house-manager-api
 # house-manager-regressao-web
+
+## Build para Render
+
+No Render, selecione Web Service, runtime Docker e o repositório de infra.
+Use a raiz do repositório como contexto e Dockerfile.render como caminho do Dockerfile.
+Defina PORT=8080 no serviço.
+
+O build busca a branch main pública de house-manager-api e house-manager-web.
+Uma alteração nesses repositórios exige iniciar um novo deploy por meio do serviço
+de infra. O Compose local continua usando Dockerfile.
+
+Configure DB_URL (JDBC com TLS), DB_USER, DB_PASSWORD, OIDC_CLIENT_ID e
+OIDC_CLIENT_SECRET no painel do Render. No Google Cloud, cadastre o callback
+HTTPS da URL fornecida pelo Render com o caminho /login/oauth2/code/house-manager.

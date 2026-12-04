@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+FROM node:24-bookworm-slim AS web
+WORKDIR /build
+ADD https://github.com/AndreyMeloMafra/house-manager-web.git#main ./
+RUN npm ci && npm run build
+
+FROM maven:3.9.12-eclipse-temurin-25 AS backend
+WORKDIR /build
+ADD https://github.com/AndreyMeloMafra/house-manager-api.git#main ./
+RUN mvn --batch-mode --no-transfer-progress -Dmaven.test.skip=true package
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=backend /build/target/house-manager-api-0.1.0-SNAPSHOT.jar /app/app.jar
+COPY --from=web /build/dist /app/web
+ENV APP_WEB_ENABLED=true \
+    SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:/app/web/ \
+    FORWARD_HEADERS_STRATEGY=framework \
+    SESSION_COOKIE_SECURE=true \
+    OIDC_ISSUER=https://accounts.google.com \
+    OIDC_CLIENT_AUTHENTICATION_METHOD=client_secret_post
+USER 10001:10001
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
